@@ -1,0 +1,7 @@
+{
+  "html.format.wrapLineLength": 120,
+  "html.format.indentInnerHtml": true,
+  "html.format.preserveNewLines": true,
+  "html.format.wrapAttributes": "auto",
+  "javascript.format.semicolons": "insert"
+}

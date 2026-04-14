@@ -1,0 +1,36 @@
+{
+  "name": "gold-price-dashboard-dz",
+  "version": "1.0.0",
+  "description": "Live Gold Price Dashboard for the Algerian Market — Real-time prices with zero dependencies",
+  "main": "src/index.html",
+  "scripts": {
+    "dev": "npx serve src -p 5500",
+    "format": "npx prettier --write src/index.html"
+  },
+  "keywords": [
+    "gold",
+    "price",
+    "dashboard",
+    "algeria",
+    "dzd",
+    "xau",
+    "live-prices",
+    "spa",
+    "vanilla-js",
+    "tailwindcss"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/gold-price-dashboard-dz.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR_USERNAME/gold-price-dashboard-dz/issues"
+  },
+  "homepage": "https://YOUR_USERNAME.github.io/gold-price-dashboard-dz/",
+  "devDependencies": {
+    "prettier": "^3.2.5",
+    "serve": "^14.2.1"
+  }
+}

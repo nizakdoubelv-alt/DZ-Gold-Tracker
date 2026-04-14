@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة أسعار الذهب الحية - السوق الجزائري</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Tajawal', sans-serif; }
+    .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+    .gradient-gold { background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%); }
+    .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 glass border-b border-gray-200/50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl gradient-gold flex items-center justify-center shadow-md">
+          <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-gray-800 leading-tight">أسعار الذهب الحية</h1>
+          <p id="liveClock" class="text-xs text-gray-500 font-medium">--</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="connStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse-slow"></span>
+          جارٍ الاتصال...
+        </span>
+        <span id="rateBadge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <!-- Populated by JS -->
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Error Banner -->
+    <div id="errorBanner" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 text-center">
+      <p id="errorMsg" class="text-sm text-red-700 font-medium"></p>
+      <button id="retryBtn" class="mt-2 px-4 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-xs font-semibold transition-colors">إعادة المحاولة</button>
+    </div>
+
+    <!-- Hero Card: Italian 18k Market Reference -->
+    <section id="heroCard" class="relative overflow-hidden rounded-3xl gradient-gold text-white shadow-2xl">
+      <div class="absolute inset-0 opacity-10">
+        <svg class="w-full h-full" viewBox="0 0 400 200" preserveAspectRatio="none">
+          <circle cx="50" cy="50" r="80" fill="white" opacity="0.3"/>
+          <circle cx="350" cy="150" r="120" fill="white" opacity="0.2"/>
+        </svg>
+      </div>
+      <div class="relative px-6 py-8 sm:px-10 sm:py-12">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 bg-white/20 backdrop-blur rounded-full text-[11px] font-bold">المرجع الرئيسي للسوق</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold opacity-90">إيطالي 18 قيراط</h2>
+        <div class="mt-4 flex flex-col sm:flex-row sm:items-end gap-3">
+          <span id="heroPrice" class="text-5xl sm:text-7xl font-black tracking-tight">--</span>
+          <span class="text-lg sm:text-xl font-semibold opacity-80">دج / غرام</span>
+        </div>
+        <div id="heroTrend" class="mt-3 text-base font-bold opacity-90">--</div>
+        <p id="heroTransparency" class="mt-2 text-xs opacity-70">--</p>
+      </div>
+    </section>
+
+    <!-- 4-Card Grid -->
+    <section>
+      <h3 class="text-lg font-bold text-gray-800 mb-4">الأسعار حسب النوع</h3>
+      <div class="grid grid-cols-2 gap-3 sm:gap-4">
+        <!-- 24K -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:-translate-y-1 hover:shadow-lg transition-all">
+          <p class="text-xs text-gray-500 font-semibold mb-1">سبيكة 24 قيراط</p>
+          <p id="price24k" class="text-2xl font-black text-gray-800">--</p>
+          <p class="text-xs text-gray-400">دج/غرام</p>
+          <div id="trend24k" class="mt-2 text-xs font-bold">--</div>
+          <p id="transparency24k" class="mt-1.5 text-[10px] text-gray-400">--</p>
+        </div>
+        <!-- American 18K -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:-translate-y-1 hover:shadow-lg transition-all">
+          <p class="text-xs text-gray-500 font-semibold mb-1">أمريكي 18 قيراط</p>
+          <p id="priceUs18" class="text-2xl font-black text-gray-800">--</p>
+          <p class="text-xs text-gray-400">دج/غرام</p>
+          <div id="trendUs18" class="mt-2 text-xs font-bold">--</div>
+          <p id="transparencyUs18" class="mt-1.5 text-[10px] text-gray-400">--</p>
+        </div>
+        <!-- Algerian 705 -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:-translate-y-1 hover:shadow-lg transition-all">
+          <p class="text-xs text-gray-500 font-semibold mb-1">جزائري 705</p>
+          <p id="priceDz705" class="text-2xl font-black text-gray-800">--</p>
+          <p class="text-xs text-gray-400">دج/غرام</p>
+          <div id="trendDz705" class="mt-2 text-xs font-bold">--</div>
+          <p id="transparencyDz705" class="mt-1.5 text-[10px] text-gray-400">--</p>
+        </div>
+        <!-- Casse (Scrap) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:-translate-y-1 hover:shadow-lg transition-all">
+          <p class="text-xs text-gray-500 font-semibold mb-1">كسر (Casse)</p>
+          <p id="priceCasse" class="text-2xl font-black text-gray-800">--</p>
+          <p class="text-xs text-gray-400">دج/غرام</p>
+          <div id="trendCasse" class="mt-2 text-xs font-bold">--</div>
+          <p id="transparencyCasse" class="mt-1.5 text-[10px] text-gray-400">--</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart Purchase Calculator -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+      <h3 class="text-lg font-bold text-gray-800 mb-1">حاسبة الشراء</h3>
+      <p class="text-xs text-gray-400 mb-4">احسب سعر قطعتك بدقة</p>
+      <div class="space-y-3">
+        <div>
+          <label for="weightInput" class="block text-sm font-semibold text-gray-700 mb-1">الوزن بالغرام</label>
+          <input id="weightInput" type="number" min="0" step="0.01" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none text-lg font-bold text-gray-800 transition-all" />
+        </div>
+        <div>
+          <label for="puritySelect" class="block text-sm font-semibold text-gray-700 mb-1">نوع الذهب</label>
+          <select id="puritySelect" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none text-sm font-semibold text-gray-700 transition-all bg-white">
+            <option value="it18">إيطالي 18 قيراط</option>
+            <option value="us18">أمريكي 18 قيراط</option>
+            <option value="dz705">جزائري 705</option>
+            <option value="k24">سبيكة 24 قيراط</option>
+          </select>
+        </div>
+        <div id="calcResult" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-100">
+          <p class="text-sm font-bold text-amber-800">المبلغ الإجمالي:</p>
+          <p id="calcTotal" class="text-3xl font-black text-amber-600 mt-1">-- دج</p>
+          <p id="calcBreakdown" class="text-xs text-amber-700/70 mt-2">--</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TradingView Widget -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+      <h3 class="text-lg font-bold text-gray-800 mb-3">الرسم البياني المباشر</h3>
+      <div class="tradingview-widget-container" style="height:400px;">
+        <div id="tradingview_widget"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 mt-8">
+    <div class="max-w-5xl mx-auto px-4 py-6 text-center">
+      <p class="text-xs text-gray-400 leading-relaxed">
+        ⚠️ الهدف من هذا الموقع هو الشفافية التامة. يتم حساب الأسعار آلياً بناءً على البورصة العالمية لحظة بلحظة.
+      </p>
+      <p class="text-[10px] text-gray-300 mt-2">© 2026 لوحة أسعار الذهب - جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+  <!-- TradingView Widget Script -->
+  <script src="https://s3.tradingview.com/tv.js"></script>
+
+  <script>
+    // =============================================
+    // CONFIGURATION VARIABLES (Edit these easily)
+    // =============================================
+    const API_URL = 'https://api.gold-api.com/price/XAU';
+    const dollarExchangeRate = 234; // Parallel market rate (DZD)
+    const margins = {
+        k24: 500,        // 24k bullion margin
+        it18: 1800,      // Italian 18k making charge
+        us18: 2000,      // American 18k making charge
+        dz705: 1800,     // Algerian 705 making charge
+        casse: -1300     // Scrap (Casse) melting deduction
+    };
+    const ounceInGrams = 31.1035;
+
+    // =============================================
+    // GLOBAL STATE
+    // =============================================
+    let previousPrice = null;   // Track previous price to compute change
+    let goldData = null;
+
+    // =============================================
+    // CLOCK
+    // =============================================
+    const algeriaDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const algeriaMonths = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+    function updateClock() {
+      const now = new Date();
+      // Algeria is UTC+1
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const algeriaTime = new Date(utc + 3600000);
+      const day = algeriaDays[algeriaTime.getDay()];
+      const date = algeriaTime.getDate();
+      const month = algeriaMonths[algeriaTime.getMonth()];
+      let hours = algeriaTime.getHours();
+      const minutes = String(algeriaTime.getMinutes()).padStart(2, '0');
+      const seconds = String(algeriaTime.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'مساءً' : 'صباحاً';
+      hours = hours % 12 || 12;
+      document.getElementById('liveClock').textContent = `${day} ${date} ${month} - ${String(hours).padStart(2,'0')}:${minutes}:${seconds} ${ampm}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // =============================================
+    // FETCH LIVE DATA
+    // =============================================
+    async function fetchGoldPrice() {
+      const statusEl = document.getElementById('connStatus');
+      const errorBanner = document.getElementById('errorBanner');
+      const rateBadge = document.getElementById('rateBadge');
+
+      statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse-slow"></span> جارٍ الجلب...';
+      errorBanner.classList.add('hidden');
+
+      try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error(`فشل في الاتصال بالخادم (رمز ${response.status})`);
+        }
+
+        const data = await response.json();
+
+        if (!data || typeof data.price !== 'number') {
+          throw new Error('بيانات غير صالحة من الخادم');
+        }
+
+        // Compute daily change from previous fetch (since this API doesn't provide it)
+        const currentPrice = data.price;
+        const ch = previousPrice !== null ? currentPrice - previousPrice : 0;
+        previousPrice = currentPrice;
+
+        goldData = { price: currentPrice, ch: ch, updatedAt: data.updatedAt };
+        updateAllPrices(goldData);
+
+        statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> متصل';
+
+        rateBadge.classList.remove('hidden');
+        rateBadge.textContent = `سعر الصرف المعتمد اليوم: ${dollarExchangeRate} دج`;
+
+      } catch (error) {
+        console.error('Fetch error:', error);
+        statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-400"></span> فشل الاتصال';
+
+        errorBanner.classList.remove('hidden');
+        document.getElementById('errorMsg').textContent = `⚠️ ${error.message} - سيتم عرض آخر أسعار متاحة أو يرجى المحاولة لاحقاً.`;
+      }
+    }
+
+    // =============================================
+    // MATH & UPDATE DOM
+    // =============================================
+    function updateAllPrices(data) {
+      const price = data.price;       // USD per ounce
+      const ch = data.ch || 0;        // Daily change USD
+
+      // Raw DZD per gram
+      const raw24k = (price / ounceInGrams) * dollarExchangeRate;
+      const raw18k = raw24k * 0.75;
+      const raw705 = raw24k * 0.705;
+
+      // Daily change per gram in DZD
+      const change24k = (ch / ounceInGrams) * dollarExchangeRate * 1;
+      const change18k = (ch / ounceInGrams) * dollarExchangeRate * 0.75;
+      const change705 = (ch / ounceInGrams) * dollarExchangeRate * 0.705;
+
+      // Final prices with margins
+      const finalK24 = raw24k + margins.k24;
+      const finalIt18 = raw18k + margins.it18;
+      const finalUs18 = raw18k + margins.us18;
+      const finalDz705 = raw705 + margins.dz705;
+      const finalCasse = raw18k + margins.casse;
+
+      // Format helper
+      const fmt = (n) => n.toLocaleString('fr-DZ', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      const fmtChange = (n) => {
+        const val = Math.abs(n).toLocaleString('fr-DZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (n > 0) return `<span class="text-green-500">▲ +${val} دج</span>`;
+        if (n < 0) return `<span class="text-red-500">▼ -${val} دج</span>`;
+        return `<span class="text-gray-400">● 0.00 دج</span>`;
+      };
+
+      // ---- HERO (Italian 18k) ----
+      document.getElementById('heroPrice').textContent = fmt(finalIt18);
+      document.getElementById('heroTrend').innerHTML = fmtChange(change18k);
+      document.getElementById('heroTransparency').textContent = `(السعر الخام: ${fmt(raw18k)} دج + المصنعية: ${margins.it18} دج)`;
+
+      // ---- 24K ----
+      document.getElementById('price24k').textContent = fmt(finalK24);
+      document.getElementById('trend24k').innerHTML = fmtChange(change24k);
+      document.getElementById('transparency24k').textContent = `(السعر الخام: ${fmt(raw24k)} دج + الهامش: ${margins.k24} دج)`;
+
+      // ---- American 18K ----
+      document.getElementById('priceUs18').textContent = fmt(finalUs18);
+      document.getElementById('trendUs18').innerHTML = fmtChange(change18k);
+      document.getElementById('transparencyUs18').textContent = `(السعر الخام: ${fmt(raw18k)} دج + المصنعية: ${margins.us18} دج)`;
+
+      // ---- Algerian 705 ----
+      document.getElementById('priceDz705').textContent = fmt(finalDz705);
+      document.getElementById('trendDz705').innerHTML = fmtChange(change705);
+      document.getElementById('transparencyDz705').textContent = `(السعر الخام: ${fmt(raw705)} دج + المصنعية: ${margins.dz705} دج)`;
+
+      // ---- Casse (Scrap) ----
+      document.getElementById('priceCasse').textContent = fmt(finalCasse);
+      document.getElementById('trendCasse').innerHTML = fmtChange(change18k);
+      document.getElementById('transparencyCasse').textContent = `(السعر الخام 18k: ${fmt(raw18k)} دج - خصم الصهر: ${Math.abs(margins.casse)} دج)`;
+
+      // Store for calculator
+      goldData.computed = { finalK24, finalIt18, finalUs18, finalDz705, finalCasse };
+      updateCalculator();
+    }
+
+    // =============================================
+    // CALCULATOR
+    // =============================================
+    function updateCalculator() {
+      const weight = parseFloat(document.getElementById('weightInput').value);
+      const purity = document.getElementById('puritySelect').value;
+      const resultDiv = document.getElementById('calcResult');
+      const totalEl = document.getElementById('calcTotal');
+      const breakdownEl = document.getElementById('calcBreakdown');
+
+      if (!goldData || !goldData.computed || isNaN(weight) || weight <= 0) {
+        resultDiv.classList.add('hidden');
+        return;
+      }
+
+      resultDiv.classList.remove('hidden');
+
+      const priceMap = {
+        k24: { price: goldData.computed.finalK24, label: '24 قيراط' },
+        it18: { price: goldData.computed.finalIt18, label: 'إيطالي 18 قيراط' },
+        us18: { price: goldData.computed.finalUs18, label: 'أمريكي 18 قيراط' },
+        dz705: { price: goldData.computed.finalDz705, label: 'جزائري 705' }
+      };
+
+      const selected = priceMap[purity];
+      const total = weight * selected.price;
+
+      totalEl.textContent = `${total.toLocaleString('fr-DZ', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} دج`;
+      breakdownEl.textContent = `[${weight}] غرام × [${selected.price.toLocaleString('fr-DZ', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} دج/غرام] = ${total.toLocaleString('fr-DZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} دج`;
+    }
+
+    document.getElementById('weightInput').addEventListener('input', updateCalculator);
+    document.getElementById('puritySelect').addEventListener('change', updateCalculator);
+    document.getElementById('retryBtn').addEventListener('click', fetchGoldPrice);
+
+    // =============================================
+    // TRADINGVIEW WIDGET
+    // =============================================
+    function initTradingView() {
+      try {
+        new TradingView.widget({
+          "autosize": true,
+          "symbol": "OANDA:XAUUSD",
+          "interval": "60",
+          "timezone": "Africa/Algiers",
+          "theme": "light",
+          "style": "1",
+          "locale": "ar_AE",
+          "toolbar_bg": "#f1f3f6",
+          "enable_publishing": false,
+          "hide_top_toolbar": false,
+          "hide_legend": false,
+          "save_image": false,
+          "container_id": "tradingview_widget"
+        });
+      } catch (e) {
+        console.warn('TradingView widget failed to load:', e);
+      }
+    }
+
+    // =============================================
+    // INIT
+    // =============================================
+    fetchGoldPrice();
+    // Auto-refresh every 60 seconds
+    setInterval(fetchGoldPrice, 60000);
+    // Init widget after DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initTradingView);
+    } else {
+      initTradingView();
+    }
+  </script>
+</body>
+</html>
